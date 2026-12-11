@@ -76,8 +76,9 @@ repository's `bin/`, and `make version-check` runs each with `--version`.
 - Keep the generic image target's TCG development path. `image-native` requires
   usable native KVM; CI uses matching Linux KVM runners for both architectures.
   Package builds execute Linux kubeadm; matching Linux hosts build locally,
-  while Linux and Apple Silicon macOS hosts otherwise use the separate NixOS
-  package-builder VM (`package-builder.sh` rejects Intel macOS). The shared
+  other Linux hosts use the separate NixOS package-builder VM, and Apple
+  Silicon macOS hosts use nixpkgs' stock Linux builder with the package-build
+  devShell (`package-builder.sh` rejects Intel macOS). The shared
   QEMU helper also supports HVF for boot tools on macOS, and image bakes accept
   `ACCELERATOR=hvf` on Apple silicon as a development-only path that defaults
   to the `linux-generic` kernel (see `README.md`).
@@ -89,7 +90,8 @@ repository's `bin/`, and `make version-check` runs each with `--version`.
   at bake time (`make -C agent deb-<arch>` in `fetch-artifacts.sh`) and installed
   by dpkg with `NKE_AGENT_SKIP_START=1`. No prebuilt artifact is pulled. Its
   version is the checkout's `git describe --match 'v*'`. Keep the image's
-  SPIRE ordering in `files/nvke-agent-spire.conf`, separate from package-owned units.
+  SPIRE ordering in `files/50-nvke-identity.conf`, shipped by the
+  `nvke-node-identity` package and separate from `nvke-agent`'s own units.
 - Checker is a SPIFFE **client**. Do not embed a SPIRE server in the binary.
 - New files need the Apache-2.0 SPDX header (`make license`). Cloud-init
   user-data cannot: `#cloud-config` must be line 1, so examples live in

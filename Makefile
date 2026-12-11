@@ -65,7 +65,7 @@ WORK_MODULES := agent \
                 controller/hack/capd-reboot-controller \
                 cli \
                 controller/test/e2e \
-                management-engine \
+                cluster-service \
                 os-image \
                 release
 
@@ -79,7 +79,6 @@ WORK_MODULES := agent \
 # name. `build` delegates to controller/Makefile for it. controller/nico-sim
 # ships through its own Makefile and the container image.
 #
-# management-engine also delegates to its Makefile to name cmd/manager correctly.
 # cli is absent because its Makefile stamps four symbols, not one,
 # and asserts the stamp took. `build` delegates to cli/Makefile.
 CMD_MODULES := agent \
@@ -121,7 +120,7 @@ PRIVATE_MODULES :=
 #
 # The chart copies existed before this and nothing maintained them -- they were
 # committed by hand and happened to match. `licenses-check` now enforces it.
-LICENSE_DESTS := controller/deploy/charts/controller management-engine/chart cluster-api-provider-provisioned/deploy/chart
+LICENSE_DESTS := controller/deploy/charts/controller cluster-service/chart cluster-api-provider-provisioned/deploy/chart
 
 # Redistributed binaries with generated third-party attribution.
 NOTICE_MODULES := agent controller cli os-image
@@ -326,7 +325,7 @@ PREFLIGHT_MODULES := controller/hack/capd-reboot-controller \
                      auth \
                      cli \
                      controller \
-                     management-engine \
+                     cluster-service \
                      os-image \
                      release
 
@@ -540,8 +539,8 @@ build: ## Build every workspace package, and the released commands into bin/.
 	@$(MAKE) --no-print-directory -C cli build >/dev/null || exit 1
 	@cp cli/bin/nvkectl $(BIN_DIR)/ \
 		|| { echo "ERROR: cli/Makefile no longer produces bin/nvkectl."; exit 1; }
-	@echo "- building management-engine"
-	@$(MAKE) --no-print-directory -C management-engine build-bin BIN_DIR=$(BIN_DIR) VERSION=$(call cmd_version,management-engine) >/dev/null || exit 1
+	@echo "- building cluster-service"
+	@$(MAKE) --no-print-directory -C cluster-service build-bin BIN_DIR=$(BIN_DIR) VERSION=$(call cmd_version,cluster-service) >/dev/null || exit 1
 	@echo "Built into $(BIN_DIR):"
 	@ls -1 $(BIN_DIR) | sed 's/^/    /'
 
@@ -552,8 +551,8 @@ build: ## Build every workspace package, and the released commands into bin/.
 # loop cannot: make expands $(VERSION_CMD_$$b) before the shell sets b.
 VERSION_CMDS := agent:--version \
                 capd-reboot-controller:--version \
+                cluster-service-manager:--version \
                 controller:--version \
-                management-engine:--version \
                 nvke-os:--version \
                 nvke-os-image-check:--version \
                 nvke-os-node:--version \
